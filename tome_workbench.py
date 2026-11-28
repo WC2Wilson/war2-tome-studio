@@ -20,113 +20,14 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from maindat_names import MAINDAT_NAMES
 
 
 APP_NAME = "Warcraft II TOME Studio"
 FORMAT_TAG = 25
 
-# Names confirmed by REZDAT.H in the Warcraft II source tree.  The repetitive
-# dialog records after 3032 are named separately below where useful.
-REZ_NAMES = {
-    3000: "Human dialog graphics", 3001: "Orc dialog graphics",
-    3002: "CD icon", 3003: "Human 128x144 dialog background",
-    3004: "Orc 128x144 dialog background", 3005: "Human 144x128 dialog background",
-    3006: "Orc 144x128 dialog background", 3007: "Human 192x128 dialog background",
-    3008: "Orc 192x128 dialog background", 3009: "Human 144x64 dialog background",
-    3010: "Orc 144x64 dialog background", 3011: "Human 176x176 dialog background",
-    3012: "Orc 176x176 dialog background", 3013: "Title menu picture",
-    3014: "Title menu palette", 3015: "Chatroom picture", 3016: "Chatroom palette",
-    3017: "Human act palette", 3018: "Orc act palette",
-    3019: "Human act I picture", 3020: "Orc act I picture",
-    3021: "Human act II picture", 3022: "Orc act II picture",
-    3023: "Human act III picture", 3024: "Orc act III picture",
-    3025: "Human act IV picture", 3026: "Orc act IV picture",
-    3027: "Credits palette", 3028: "Credits picture",
-    3029: "Human victory picture", 3030: "Orc victory picture",
-    3031: "Human victory palette", 3032: "Orc victory palette",
-    3033: "Textbox dialog", 3034: "Infobox dialog", 3035: "Infobox 2 dialog",
-    3036: "Sidebox dialog", 3037: "Status portrait dialog", 3038: "Status button dialog",
-    3039: "F10 status dialog", 3040: "Title dialog", 3041: "Main menu dialog",
-    3042: "Multiplayer dialog", 3043: "New campaign dialog", 3044: "Game menu dialog",
-    3045: "Help menu dialog", 3046: "Abort menu dialog", 3047: "Options dialog",
-    3048: "Sound dialog", 3049: "Interface dialog", 3050: "Speed dialog",
-    3051: "Quit dialog", 3052: "Restart dialog", 3053: "Return to chatroom dialog",
-    3054: "Custom game confirmation", 3055: "Surrender dialog", 3056: "Quit to menu dialog",
-    3057: "Victory dialog", 3058: "Defeat dialog", 3059: "2-player mission stats",
-    3060: "4-player mission stats", 3061: "6-player mission stats", 3062: "8-player mission stats",
-    3063: "Save game dialog", 3064: "Load game dialog", 3065: "Load title dialog",
-    3066: "Ally filter dialog", 3067: "Message filter dialog", 3068: "OK/Cancel dialog",
-    3069: "Large OK dialog", 3070: "OK dialog", 3071: "Cancel dialog",
-    3072: "Direct-link dialog", 3073: "Modem dialog", 3074: "Modem configuration dialog",
-    3075: "View/join game dialog", 3076: "Network wait dialog", 3077: "Tips dialog",
-    3078: "Connect dialog", 3079: "Copy protection dialog", 3080: "Chat MJ dialog",
-    3081: "Objectives dialog", 3082: "Human dispatch dialog", 3083: "Orc dispatch dialog",
-    3084: "Credits dialog", 3085: "Timeout dialog", 3086: "Help dialog",
-    3087: "Game-name dialog", 3088: "Act interlude dialog", 3089: "File filter dialog",
-    3090: "Finale dialog", 3091: "Patch icon", 3092: "Patched chat dialog",
-    3093: "Beyond the Dark Portal credits palette", 3094: "Beyond the Dark Portal credits picture",
-    3095: "Beyond the Dark Portal credits dialog",
-    3096: "Expansion human act I", 3097: "Expansion orc act I",
-    3098: "Expansion human act II", 3099: "Expansion orc act II",
-    3100: "Expansion human act III", 3101: "Expansion orc act III",
-    3102: "Expansion human act IV", 3103: "Expansion orc act IV",
-}
-
-
 def resource_name(resource_id: int) -> str:
-    if resource_id in REZ_NAMES:
-        return REZ_NAMES[resource_id]
-    if 1000 <= resource_id <= 1527:
-        symbol = MAINDAT_NAMES.get(resource_id)
-        if symbol:
-            return symbol.replace("_", " ").title()
-        inferred = (
-            (1048, 1071, "Campaign GRP/header resource"),
-            (1076, 1079, "Veteran campaign GRP/header resource"),
-            (1083, 1108, "Multiplayer map resource"),
-            (1111, 1112, "Attract/demo resource"),
-            (1139, 1158, "Cursor resource"),
-            (1202, 1217, "OPL2 music resource"),
-            (1219, 1234, "OPL3 music resource"),
-            (1257, 1276, "Expansion campaign GRP/header resource"),
-        )
-        for first, last, label in inferred:
-            if first <= resource_id <= last:
-                return f"{label} {resource_id - first + 1}"
-        return "Unlabeled MAINDAT resource"
-    if resource_id == 2000:
-        return "Load Custom menu strings"
-    if resource_id == 2001:
-        return "Sound-bank marker"
-    fixed = {
-        2002: "Human victory narration", 2003: "Orc victory narration",
-        2004: "Human veteran I victory", 2005: "Human veteran II victory",
-        2006: "Orc veteran I victory", 2007: "Orc veteran II victory",
-        2008: "Orc veteran III victory",
-    }
-    if resource_id in fixed:
-        return fixed[resource_id]
-    if 2009 <= resource_id <= 2064:
-        n = resource_id - 2009
-        return f"Human campaign mission {n // 4 + 1}, narration {n % 4 + 1}"
-    if 2065 <= resource_id <= 2068:
-        return f"Human veteran narration {resource_id - 2064}"
-    if 2069 <= resource_id <= 2109:
-        n = resource_id - 2069
-        return f"Orc campaign narration {n // 4 + 1}.{n % 4 + 1}"
-    if resource_id == 4000:
-        return "Textbox strings"
-    if resource_id == 4001:
-        return "Units, commands, upgrades, spells and status strings"
-    if 4099 <= resource_id <= 4122:
-        side = "Human" if (resource_id - 4099) % 2 == 0 else "Orc"
-        return f"{side} expansion campaign briefing"
-    if resource_id == 4123:
-        return "Credits"
-    if resource_id in (4125, 4126):
-        return "CD insertion/copy-protection text"
-    return ""
+    return f"Resource {resource_id}"
+
 
 
 def lzss_unpack(data: bytes) -> bytes | None:
@@ -344,52 +245,31 @@ def pud_palette() -> list[tuple[int, int, int]]:
 
 
 def detected_resource_name(resource_id: int, kind: str, unpacked: bytes) -> str:
-    # MAINDAT.H came from a different build layout than the supplied classic
-    # TOME.1.  Its symbols are useful research clues, but are not valid names
-    # for these numeric archive slots.  TOME.1 therefore uses only facts that
-    # can be verified from the resource payload itself.
-    if 1000 <= resource_id <= 1527:
-        if resource_id == 1299 and kind == "8-bit indexed bitmap":
-            return "Warcraft II title screen"
-        if resource_id == 1300 and kind == "256-color palette":
-            return "Warcraft II title screen palette"
-        if kind == "Warcraft II PUD map":
-            chunks = parse_pud(unpacked) or []
-            lookup = {tag: payload for tag, payload in chunks}
-            title_bytes = lookup.get("DESC") or lookup.get("NAME")
-            title = title_bytes.rstrip(b"\0").decode("latin-1", "replace").strip() if title_bytes else ""
-            return f"PUD map — {title}" if title else f"PUD map {resource_id}"
-        if kind == "Warcraft II GRP sprites":
-            grp = parse_grp(unpacked)
-            detail = f" — {len(grp.frames)} frames, {grp.width}×{grp.height}" if grp else ""
-            return f"GRP sprites {resource_id}{detail}"
-        if kind == "8-bit indexed bitmap":
-            bitmap = bitmap_info(unpacked)
-            detail = f" — {bitmap[0]}×{bitmap[1]}" if bitmap else ""
-            return f"Indexed bitmap {resource_id}{detail}"
-        if kind == "256-color palette":
-            return f"Palette {resource_id}"
-        if kind == "XMI music":
-            return f"XMI music {resource_id}"
-        if kind == "WAVE audio":
-            return f"WAVE audio {resource_id}"
-        if kind == "String/dialog table":
-            table = parse_string_table(unpacked)
-            return f"String table {resource_id} — {len(table.entries) if table else 0} entries"
-        return f"Resource {resource_id} — {kind}"
-    source = resource_name(resource_id)
+    # Describe records from their decoded payload rather than a historical name table.
     if kind == "Warcraft II PUD map":
         chunks = parse_pud(unpacked) or []
         lookup = {tag: payload for tag, payload in chunks}
         title_bytes = lookup.get("DESC") or lookup.get("NAME")
         title = title_bytes.rstrip(b"\0").decode("latin-1", "replace").strip() if title_bytes else ""
-        detected = f"PUD map — {title}" if title else "PUD map"
-        if source and "Map" not in source:
-            return f"{detected} [header: {source}]"
-        return title and detected or source or detected
-    if kind == "Warcraft II GRP sprites" and source and not any(word in source for word in ("Grp", "Hdr", "Cursor", "Bmp", "Font", "Frame", "Icon")):
-        return f"GRP sprites [header: {source}]"
-    return source
+        return f"PUD map — {title}" if title else f"PUD map {resource_id}"
+    if kind == "Warcraft II GRP sprites":
+        grp = parse_grp(unpacked)
+        detail = f" — {len(grp.frames)} frames, {grp.width}×{grp.height}" if grp else ""
+        return f"GRP sprites {resource_id}{detail}"
+    if kind == "8-bit indexed bitmap":
+        bitmap = bitmap_info(unpacked)
+        detail = f" — {bitmap[0]}×{bitmap[1]}" if bitmap else ""
+        return f"Indexed bitmap {resource_id}{detail}"
+    if kind == "256-color palette":
+        return f"Palette {resource_id}"
+    if kind == "XMI music":
+        return f"XMI music {resource_id}"
+    if kind == "WAVE audio":
+        return f"WAVE audio {resource_id}"
+    if kind == "String/dialog table":
+        table = parse_string_table(unpacked)
+        return f"String table {resource_id} — {len(table.entries) if table else 0} entries"
+    return f"Resource {resource_id} — {kind}"
 
 
 def human_size(value: int) -> str:
@@ -1556,7 +1436,7 @@ class Workbench(tk.Tk):
                 (folder / filename).write_bytes(payload)
                 unpacked, packing, kind = archive.decoded(index)
                 display_name = detected_resource_name(rid, kind, unpacked) or ""
-                header_reference = resource_name(rid) or "" if 1000 <= rid <= 1527 else ""
+                header_reference = ""
                 rows.append((index, rid, display_name, header_reference, kind, packing,
                              len(stored), len(unpacked), filename, description))
             except Exception as exc:

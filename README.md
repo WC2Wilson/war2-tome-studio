@@ -1,6 +1,6 @@
 # Warcraft II TOME Studio
 
-Source editor and resource workbench for Warcraft II `TOME.1` through `TOME.4` archives. It includes the established TOME parser/editor, resource viewers, structured editing tools, archive rebuilding, and validation workflow.
+Archive editor and resource workbench for Warcraft II `TOME.1` through `TOME.4` archives. It includes the established TOME parser/editor, resource viewers, structured editing tools, archive rebuilding, and validation workflow.
 
 The original workbench validated **870 resources** across the supplied archives and includes decoded/raw extraction, structured text editing, graphics/PUD/GRP inspection, audio catalogs, binary-table tools, archive rebuilding, and round-trip validation.
 
@@ -82,10 +82,11 @@ byte   resources[]
 
 On save, TOME Studio rebuilds the offset table, writes the archive, reopens it, and validates the result. Unedited record bytes are preserved.
 
-## Source layout
+## Project layout
 
 - `tome_workbench.py` — application, archive parser/writer and viewers/editors;
-- `maindat_names.py` — 393 retained symbol references used as research labels only when appropriate;
 - `Start_TOME_Studio.bat` — Windows launcher.
 
 No TOME archive or game asset is bundled in this repository. Use files from your own Warcraft II data.
+
+Resource descriptions now use numeric IDs and decoded payload types. Historical symbol lookup tables have been removed; older revisions contained them.
